@@ -1,3 +1,7 @@
+{{ config(
+    materialized = 'view'
+)}}
+
 with customers as (
 
     select * from {{ ref('stg_jaffle_shop__customers') }}
@@ -7,6 +11,10 @@ orders as (
 
     select * from {{ ref('stg_jaffle_shop__orders') }}
 
+),
+
+employees as(
+    select * from {{ ref('employees')}}
 ),
 
 customer_lifetime_value as(
@@ -43,7 +51,9 @@ final as (
         customer_orders.first_order_date,
         customer_orders.most_recent_order_date,
         coalesce(customer_orders.number_of_orders, 0) as number_of_orders,
-        coalesce(customer_lifetime_value.lifetime_amount, 0) as lifetime_value
+        coalesce(customer_lifetime_value.lifetime_amount, 0) as lifetime_value,
+        e.employee_id
+
         
 
     from customers
@@ -52,6 +62,7 @@ final as (
 
     left join customer_lifetime_value using (customer_id)
 
+    left join employees e on e.customer_id = customers.customer_id
 
 )
 
