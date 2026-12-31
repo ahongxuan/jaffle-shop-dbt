@@ -2,9 +2,13 @@ models:
   - name: dim_customers
     columns:
       - name: customer_id
+        description: Primary key
         data_tests:
           - unique
           - not_null
+          - dbt_utils.cardinality_equality:
+              field: customer_id
+              to: ref('stg_customers')
       - name: first_name
         data_tests:
           - not_null
@@ -12,6 +16,11 @@ models:
         data_tests:
           - not_null          
       - name: first_order_date 
+        description: NULL when a customer has not yet placed an order.
       - name: most_recent_order_date
       - name: number_of_orders
-      - name: lifetime_value                   
+      - name: lifetime_value   
+        description: Lifetime value of a customer based on orders purchased
+        data_tests: 
+          - dollars_spent_greater_than_one:
+              group_by_column: customer_id                
